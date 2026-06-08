@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<product_requirements_document id="PRD-SWARM-001" status="Aprovado">
+    <metadata>
+        <title>Documento de Requisitos do Produto (PRD) — Sistema Swarm de Agentes Locais (Clínica de Psicologia)</title>
+        <version>1.1.0</version>
+        <date>2026-06-08</date>
+        <author>Equipe de Arquitetura Hermes &amp; Manus AI</author>
+        <target_environment>Docker Local (Ollama + Redis) -> Hostinger VPS</target_environment>
+        <deployment_strategy>CI/CD via GitHub Actions + Hostinger Docker Manager</deployment_strategy>
+    </metadata>
+
+    <section id="1" name="Visão Geral do Produto">
+        <sub_section name="1.1 Contexto e Escopo">
+            <description>O projeto consiste em um ecossistema autônomo de Inteligência Artificial (Agent Swarm) baseado no Hermes Agent, rodando localmente via Docker e posteriormente em VPS Hostinger. O objetivo é automatizar o funil de pacientes de uma clínica de psicologia online, cobrindo desde a prospecção ativa até o agendamento real.</description>
+        </sub_section>
+        <sub_section name="1.2 Objetivos Estratégicos">
+            <objective id="OBJ01" name="Privacidade Total">Processamento local/privado para garantir conformidade ética (CFP) e segurança absoluta.</objective>
+            <objective id="OBJ02" name="Paridade de Ambiente">Garantir que o ambiente de teste local seja idêntico ao de produção na Hostinger.</objective>
+            <objective id="OBJ03" name="Testabilidade">Validar fluxos de segurança (crises) e integrações antes do deploy final.</objective>
+        </sub_section>
+    </section>
+
+    <section id="2" name="Arquitetura do Sistema e Swarm de Agentes">
+        <description>Ecossistema de micro-serviços orquestrados via Docker Compose com Redis para controle de estado.</description>
+        <swarm_modules>
+            <agent id="A" name="Agente de Recepcionista e Triagem">
+                <purpose>Primeiro contato, dúvidas e triagem.</purpose>
+                <critical_rule>Detecção de crise mental: exibir mensagem humanizada e direcionar para CVV 188 imediatamente. Proibido terapia automatizada.</critical_rule>
+            </agent>
+            <agent id="B" name="Agente Gerente de Agendamento">
+                <purpose>Efetivar marcação de consultas conversacionalmente.</purpose>
+                <tools>
+                    <tool name="list_available_slots">API Google Agenda (horários livres).</tool>
+                    <tool name="book_slot">Bloqueio de horário e geração de link Google Meet.</tool>
+                </tools>
+            </agent>
+            <agent id="C" name="Agente Notificador Interno">
+                <purpose>Atualizar o profissional via chat privado sobre eventos da agenda.</purpose>
+            </agent>
+            <agent id="D" name="Agente de Social Media">
+                <purpose>Conteúdo ético focado em atração/autoridade (Ansiedade, Burnout).</purpose>
+                <constraints>Respeito estrito ao Código de Ética do CFP.</constraints>
+            </agent>
+            <agent id="E" name="Agente Prospector (SDR)">
+                <purpose>Prospecção B2B para parcerias com RHs corporativos.</purpose>
+            </agent>
+        </swarm_modules>
+    </section>
+
+    <section id="3" name="Requisitos Funcionais e de IA">
+        <requirement id="RF01" priority="Alta">
+            <title>Integração de Mensageria (Telegram Long Polling)</title>
+            <description>Operação sem necessidade de portas expostas (Ngrok) ou webhooks complexos em produção.</description>
+        </requirement>
+        <requirement id="RF02" priority="Alta">
+            <title>Gestão de Estado no Redis</title>
+            <description>Persistência do contexto da conversa vinculada ao Chat ID.</description>
+        </requirement>
+        <requirement id="RF03" priority="Média">
+            <title>Padrões de Desenvolvimento de IA</title>
+            <description>Módulos desenvolvidos em Inglês; Interface e Agentes configurados para Português (BR).</description>
+        </requirement>
+    </section>
+
+    <section id="4" name="Estratégia de Testes e Qualidade">
+        <test_phase name="Testes Unitários de Segurança">
+            <description>Validar se o Agente A redireciona para o CVV 188 em cenários de simulação de crise.</description>
+        </test_phase>
+        <test_phase name="Mock de Integrações">
+            <description>Simular retornos da Google Calendar API e Telegram API no ambiente local para evitar custos e ruídos.</description>
+        </test_phase>
+        <test_phase name="Teste de Carga Local">
+            <description>Verificar latência do Ollama local vs VPS para ajuste de modelos quantizados.</description>
+        </test_phase>
+    </section>
+
+    <section id="5" name="Infraestrutura e Deploy (Hostinger)">
+        <deployment_pipeline>
+            <step>Push de código para GitHub</step>
+            <step>Execução de Testes Automatizados via GitHub Actions</step>
+            <step>Build de imagens Docker</step>
+            <step>Deploy na Hostinger VPS via SSH/Docker Manager</step>
+        </deployment_pipeline>
+        <security_config>
+            <rule>Firewall (UFW) bloqueando portas 6379 (Redis) e 11434 (Ollama) para o mundo externo.</rule>
+            <rule>Acesso ao Ollama restrito à rede interna do Docker Compose.</rule>
+        </security_config>
+    </section>
+
+    <section id="6" name="Especificação Docker Compose (Produção)">
+        <compose_file>
+<![CDATA[
+version: '3.8'
+services:
+  redis-memory:
+    image: redis:7-alpine
+    container_name: clinica_redis
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  telegram-gateway:
+    build: ./gateways/telegram
+    container_name: clinica_telegram
+    depends_on:
+      - redis-memory
+      - hermes-core
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  hermes-core:
+    build: ./hermes_core
+    container_name: clinica_hermes
+    environment:
+      - OLLAMA_HOST=${OLLAMA_HOST}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/google_creds.json
+    volumes:
+      - ./hermes_core/config:/app/config
+      - ./shared_credentials:/app/credentials
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+]]>
+        </compose_file>
+    </section>
+
+    <section id="7" name="Cronograma Atualizado">
+        <phase index="1" name="Setup Local e Suíte de Testes">Infra Docker + Pytest para Prompts Éticos.</phase>
+        <phase index="2" name="Desenvolvimento Hermes Core">Integração Ollama e ferramentas Google (com Mocks).</phase>
+        <phase index="3" name="Gateway Telegram">Long Polling e Persistência Redis.</phase>
+        <phase index="4" name="CI/CD e Homologação Hostinger">Configuração GitHub Actions e primeiro deploy em VPS.</phase>
+        <phase index="5" name="Expansão de Agentes">Social Media e SDR Prospector.</phase>
+    </section>
+</product_requirements_document>
