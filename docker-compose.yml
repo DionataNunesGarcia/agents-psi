@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  redis-memory:
+    image: redis:7-alpine
+    container_name: clinica_redis
+    ports:
+      - "16379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  telegram-gateway:
+    build: ./gateways/telegram
+    container_name: clinica_telegram
+    depends_on:
+      - redis-memory
+      - hermes-core
+    env_file:
+      - .env
+    environment:
+      - REDIS_HOST=redis-memory
+      - REDIS_PORT=6379
+      - HERMES_CORE_HOST=hermes-core
+      - HERMES_CORE_PORT=18000
+    restart: unless-stopped
+
+  hermes-core:
+    build: ./hermes_core
+    container_name: clinica_hermes
+    ports:
+      - "18000:8000"
+    depends_on:
+      - redis-memory
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
+      - REDIS_HOST=redis-memory
+      - REDIS_PORT=6379
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/google_creds.json
+    volumes:
+      - ./hermes_core/config:/app/config
+      - ./shared_credentials:/app/credentials
+    restart: unless-stopped
+
+volumes:
+  redis_data:

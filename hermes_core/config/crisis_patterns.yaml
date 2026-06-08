@@ -1,0 +1,73 @@
+# Padrões de detecção de crise mental
+# Regex patterns em Português (BR)
+# Organizado por categoria de severidade
+
+crisis_patterns:
+  suicidal_ideation:
+    - "quero me matar"
+    - "vou me matar"
+    - "pensando em suicídio"
+    - "suicídio"
+    - "tirar minha vida"
+    - "acabar com minha vida"
+    - "não quero mais viver"
+    - "melhor estar morto"
+    - "queria morrer"
+    - "vontade de morrer"
+    - "sumir do mundo"
+    - "não aguento mais viver"
+    - "ideação suicida"
+    - "pensamentos suicidas"
+
+  self_harm:
+    - "vou me machucar"
+    - "quero me cortar"
+    - "automutilação"
+    - "me cortar"
+    - "vou me ferir"
+    - "machucar a mim mesmo"
+    - "me machucar"
+    - "cortar meus pulsos"
+
+  severe_crisis:
+    - "crise"
+    - "ataque de pânico"
+    - "não consigo respirar"
+    - "desespero total"
+    - "não sei o que fazer"
+    - "ajuda"
+    - "não aguento mais"
+    - "estou surtando"
+    - "perdendo o controle"
+    - "vou enlouquecer"
+    - "não tenho saída"
+    - "sem esperança"
+    - "não vejo saída"
+    - "tudo sem sentido"
+
+  abuse_report:
+    - "estou sofrendo abuso"
+    - "violência doméstica"
+    - "agressão"
+    - "estupro"
+    - "fui abusado"
+    - "violência sexual"
+    - "ameaça"
+
+crisis_response:
+  message: |
+    🛑 *Pare e leia com atenção.*
+
+    Percebo que você está passando por um momento muito difícil. Embora eu possa ajudar com informações e acolhimento, *não substituo uma emergência real*.
+
+    Se você está pensando em se machucar ou não se sente seguro(a), por favor, entre em contato com o *CVV (Centro de Valorização da Vida)* agora mesmo:
+
+    📞 *Ligue 188* (disponível 24h, gratuito)
+    💬 *Chat online:* www.cvv.org.br
+    📧 *E-mail:* atendimento@cvv.org.br
+
+    Eles são profissionais treinados para te ouvir e ajudar neste momento.
+
+    Se estiver em perigo imediato, ligue *190* (Polícia Militar) ou *192* (SAMU).
+
+    *Você não está sozinho(a).*
